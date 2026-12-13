@@ -697,12 +697,13 @@ let S = JSON.parse(store.getItem(LS.atual)||'null') || newState();
 
 // ---------- cálculos ----------
 function calc(){
-  const a=S.a, r={};
-  const peso=num(a.peso), alt=num(a.altura), id=num(a.idade), bf=num(a.bf);
+  const a=S.a, r={alerts:[]};
+  const peso=num(a.peso), id=num(a.idade), bf=num(a.bf); let alt=num(a.altura);
+  if(alt>0&&alt<3){ alt=alt*100; r.alerts.push([`Altura digitada em metros (${a.altura}): considerei ${Math.round(alt)} cm. O certo é digitar em centímetros.`,'']); }
   const fator = a.atividade==='custom' ? num(a.fatorCustom) : num(a.atividade);
   const M = a.sexo==='M';
   const lbm = isFinite(bf)? peso*(1-bf/100) : NaN;
-  r.alerts=[]; r.ok=false;
+  r.ok=false;
   if(!(peso>0&&alt>0&&id>0)){ r.alerts.push(['Preencha idade, peso e altura para calcular.','']); }
   let tmb=NaN;
   if(a.formula==='mifflin') tmb=10*peso+6.25*alt-5*id+(M?5:-161);
@@ -723,7 +724,7 @@ function calc(){
   r.fib=r.meta/1000*14;
   r.ok = isFinite(r.meta) && r.meta>0;
   if(r.ok){
-    if(r.C<0) r.alerts.push(['Proteína + gordura já passam da meta calórica: o carboidrato ficou negativo. Reduza a gordura ou a proteína.','err']);
+    if(r.C<0) r.alerts.push(['Proteína + gordura já passam da meta calórica: o carboidrato ficou negativo. Reduza a gordura ou a proteína, ou use o "Peso base dos macros" (para alunos com muita gordura, use um peso de referência menor).','err']);
     else if(r.C/peso<1 && a.objetivo!=='deficit') r.alerts.push(['Carboidrato abaixo de 1 g/kg para um objetivo que não é déficit.','']);
     if(sign<0 && a.ajusteTipo==='pct' && aj>25 && !(man>0)) r.alerts.push(['Déficit acima de 25%: confira se é intencional.','']);
     if(num(a.ptn)>3) r.alerts.push(['Proteína acima de 3 g/kg.','']);
